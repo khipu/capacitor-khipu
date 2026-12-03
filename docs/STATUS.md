@@ -1,8 +1,8 @@
 # Status
 
-**Last updated:** 2026-10-01 — `8.1.2` and `7.1.2` published, both on Android SDK
-`2.28.7` and iOS SDK `2.17.1`. The device check of a real QR authorisation is still
-pending; see "Known pending".
+**Last updated:** 2026-12-03 — `8.1.3` and `7.1.3` published, both on Android SDK
+`2.30.0`, now from Maven Central, and iOS SDK `2.17.1`. The device check of a real QR
+authorisation is still pending; see "Known pending".
 
 This is the entry point for picking up plugin work without prior context. The design
 and plan for a pass in progress are kept next to it while it is being worked, and are
@@ -224,8 +224,8 @@ single Capacitor 5 target into three lines: two maintained, one frozen.
 
 | Line | Branch        | Capacitor | iOS min | dist-tag | Version  |
 | ---- | ------------- | --------- | ------- | -------- | -------- |
-| 8.x  | `main`        | 8         | 15      | `latest` | `8.1.2`  |
-| 7.x  | `7.x`         | 7         | 14      | `cap7`   | `7.1.2`  |
+| 8.x  | `main`        | 8         | 15      | `latest` | `8.1.3`  |
+| 7.x  | `7.x`         | 7         | 14      | `cap7`   | `7.1.3`  |
 | 2.x  | `release/2.x` | 5 and 6   | 13      | `cap6`   | `2.11.3` |
 
 **Both maintained lines expose `Package.swift` and `CapacitorKhipu.podspec`**, so a
@@ -237,10 +237,10 @@ manager each line's example app demonstrates: `7.x` uses CocoaPods (Capacitor 7'
 default) and `main` uses SPM (Capacitor 8's default), so together they exercise both
 paths against real builds.
 
-All three lines are published to npm, as of 2026-10-01, with these dist-tags:
+All three lines are published to npm, as of 2026-12-03, with these dist-tags:
 
 ```
-{ latest: '8.1.2', cap6: '2.11.3', cap7: '7.1.2' }
+{ latest: '8.1.3', cap6: '2.11.3', cap7: '7.1.3' }
 ```
 
 **A version can take a couple of minutes to appear after `npm publish`.** release-it 21
@@ -249,7 +249,11 @@ release tag on `origin` means npm accepted the upload. On 2026-10-01 `7.1.1` was
 accepted, but npmjs.com showed it as *validating* and the registry did not list it for
 about two minutes. In that window `npm view` answers `E404` and `npm pack` `ETARGET`,
 and the local npm cache keeps that answer, so query with `--prefer-online`. A missing
-version in the first minutes is not a failed publish.
+version in the first minutes is not a failed publish. On 2026-12-03 `8.1.3` took about
+a minute and a half and `7.1.3` about three. The abbreviated metadata that `npm install`
+reads (`Accept: application/vnd.npm.install-v1+json`) still listed `cap7` on `7.1.2`
+for a while after the full document had `7.1.3`, so check the full document,
+`https://registry.npmjs.org/capacitor-khipu`, before concluding anything.
 
 ## Defects fixed that reached merchants in production
 
@@ -319,6 +323,14 @@ A full regeneration still follows the rule above.
 Separately, if the iOS job's simulator destination ever becomes ambiguous: pin the
 runner's actual runtime version. `OS=latest` does not work — `xcodebuild` rejects it,
 confirmed when this was investigated.
+
+**A failed `example` job with no cause may be the runner: rerun it before
+investigating.** On 2026-12-03 the push of `2e878b1` to `7.x` failed in
+`:app:packageDebug` with `A failure occurred while executing
+com.android.build.gradle.tasks.PackageAndroidArtifact$IncrementalSplitterRunnable`, no
+nested cause and no stack trace. The push only moved npm lockfiles that never reach the
+Android build, the same tree built locally, and `gh run rerun <id> --failed` passed on
+the same commit. If a rerun fails too, rerun again with `--debug` and read that log.
 
 ### Verifying a check, before trusting it
 
@@ -656,14 +668,22 @@ it.
 ## Known pending
 
 - **`khipu-client-android 2.30.0` is on Maven Central (IKW-1278), so the plugin and the
-  README drop Khipu's Nexus repository. Not published yet; meant for `8.1.3` and
-  `7.1.3`.** Up to `2.28.7` the SDK was only on
+  README drop Khipu's Nexus repository. Published in `8.1.3` and `7.1.3` on
+  2026-12-03.** Up to `2.28.7` the SDK was only on
   `https://dev.khipu.com/nexus/content/repositories/khenshin`, which the plugin declared
   in `android/build.gradle` and the merchant in `allprojects`. `2.30.0` and its two
   Khipu dependencies, `com.khipu.khenshin:protocol:1.0.60` and
   `com.khipu.khenshin:khenshin-java-securemessage:4.0.0.32`, answer 200 on
   repo1.maven.org. `2.29.0` does not exist: a tag with no artifacts, 404 on Central.
-  The frozen `2.x` line (`@cap6`) stays on `2.27.0` and on Nexus.
+  The frozen `2.x` line (`@cap6`) stays on `2.27.0` and on Nexus, so a merchant on
+  Capacitor 5 or 6 still needs that repository, and loses the build if Nexus goes away.
+  - **The GitHub releases of `8.1.3` and `7.1.3` carry a note for Android merchants**:
+    the Nexus line can go from `allprojects`, and securemessage changes its group, so a
+    build that excludes, forces or substitutes `com.browser2app:khenshin-java-securemessage`
+    has to move to `com.khipu.khenshin`. The packages, checked from the registry by
+    dist-tag, pin `2.30.0` and declare no Nexus. The docs session was told the version
+    numbers, so it can drop the repository step for those versions and keep it for
+    `@cap6`.
   - **`releaseRuntimeClasspath` differs in two coordinates, on both lines**, measured
     with Nexus removed and `--refresh-dependencies`: the SDK version, and securemessage
     moving from `com.browser2app` to `com.khipu.khenshin` at the same `4.0.0.32` (150
