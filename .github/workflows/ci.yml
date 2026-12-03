@@ -97,7 +97,7 @@ jobs:
       # action compares its checksum against Gradle's official ones: it is the only
       # defense against a tampered wrapper.
       - name: Validate the Gradle wrapper
-        uses: gradle/actions/wrapper-validation@v5
+        uses: gradle/actions/wrapper-validation@v6
       - uses: android-actions/setup-android@v4
         with:
           # Default is 'tools platform-tools'. The obsolete `tools` package was
