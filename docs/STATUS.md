@@ -403,9 +403,9 @@ npx cap add ios && npx cap add android
 
 Then a minimal page calling `Khipu.startOperation({operationId, options})`, bundled
 with esbuild because the import does not work without a bundler, and **only** the setup
-steps the README calls for: the `LSApplicationQueriesSchemes` in `Info.plist` and the
-khenshin Maven repository in `allprojects`. Anything that turns out to be needed and is
-not written down is the finding.
+steps the README calls for: the `LSApplicationQueriesSchemes` in `Info.plist` and, before
+`8.1.3` and `7.1.3`, the khenshin Maven repository in `allprojects`. Anything that turns
+out to be needed and is not written down is the finding.
 
 Two practical notes: use Node 22, since Homebrew's Node 26 builds a different
 dependency tree; and point `xcodebuild` at the simulator **by UDID**, not by name, which
@@ -654,6 +654,47 @@ looked the same and the difference would have stayed hidden until a merchant rep
 it.
 
 ## Known pending
+
+- **`khipu-client-android 2.30.0` is on Maven Central (IKW-1278), so the plugin and the
+  README drop Khipu's Nexus repository. Not published yet; meant for `8.1.3` and
+  `7.1.3`.** Up to `2.28.7` the SDK was only on
+  `https://dev.khipu.com/nexus/content/repositories/khenshin`, which the plugin declared
+  in `android/build.gradle` and the merchant in `allprojects`. `2.30.0` and its two
+  Khipu dependencies, `com.khipu.khenshin:protocol:1.0.60` and
+  `com.khipu.khenshin:khenshin-java-securemessage:4.0.0.32`, answer 200 on
+  repo1.maven.org. `2.29.0` does not exist: a tag with no artifacts, 404 on Central.
+  The frozen `2.x` line (`@cap6`) stays on `2.27.0` and on Nexus.
+  - **`releaseRuntimeClasspath` differs in two coordinates, on both lines**, measured
+    with Nexus removed and `--refresh-dependencies`: the SDK version, and securemessage
+    moving from `com.browser2app` to `com.khipu.khenshin` at the same `4.0.0.32` (150
+    resolved artifacts on `main`, 148 on `7.x`, before and after). The classes stay in
+    the same Java packages: securemessage's three entries and protocol's 96 are
+    identical by content between the Nexus and Central jars; only the zip bytes differ.
+  - **The AAR differs from `2.28.7` in three classes, all version constants.** 325 of
+    328 entries are identical. `javap -c` on the other three shows only the version
+    string: `BuildConfig.VERSION_NAME`, the `v2.30.0` footer in
+    `KhipuActivityKt$MainComponent$7`, and `KhipuSocketIOClient`, which sends it to the
+    server as `clientVersion` in the socket handshake. The SDK team says the same three
+    change on every release. Per their local copies of the server, not checked against
+    what is deployed, `clientVersion` is only stored as payment metadata, and nothing
+    decides anything on it.
+  - **Two apps built from scratch, Capacitor 8 (`8.6.3`) and 7 (`7.6.11`), assemble
+    debug and release with only `google()` and `mavenCentral()`**, installing the plugin
+    from an `npm pack` of each branch and following only its README. `verify:android`
+    passes on both lines.
+  - **A real payment on `2.30.0` passed, through cordova-khipu rather than this bridge.**
+    The Cordova session ran its example app with the SDK from Central and no Nexus, on
+    DemoBank staging and an API 36 emulator: `result: 'OK'`, 26 events ending in
+    `succeeded`, no errors in logcat, as the SDK session reported it. That covers the new
+    `clientVersion` against the server.
+  - **A real payment through this bridge passed on both lines, on 2026-12-03.** The two
+    apps built from scratch above, debug builds, on a Pixel 8 emulator at API 34, paid
+    through DemoBank with one operation each, created by Emilio. Both ended in
+    `result: 'OK'` with all eight result keys, 22 events from `start` to `succeeded`, the
+    `operationId` passed in, and the SDK footer reading `v2.30.0`. No crash: the only
+    `E/` lines from the app's process were WebView and OpenGL emulator noise. Those
+    operations had no `payer_email`, so the SDK asked for one, which a payment created
+    with it skips.
 
 - **`khipu-client-android 2.28.7` ships the SDK's R8 consumer rules (IKW-1266).
   Published in `8.1.2` and `7.1.2` on 2026-10-01.** `2.28.6` and earlier published an empty
