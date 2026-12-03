@@ -71,13 +71,19 @@ alongside the keys Capacitor already put there:
 
 ## Android setup
 
-### Main Khipu repository
+### Maven repositories
 
-For Android to be able to locate the khenshin aar you need to add the maven repository of khenshin to the allproyects section of the android/build.gradle file.
+**From `8.1.3`, you need no Maven repository of Khipu's own.** The Android SDK,
+`com.khipu:khipu-client-android` `2.30.0`, is on Maven Central together with its
+dependencies, and Capacitor's app template already declares `google()` and
+`mavenCentral()` in `android/build.gradle`. If you added Khipu's repository for an
+earlier version, you can remove it, unless something else in your app comes from it.
 
-Something like:
+**On earlier versions, the build fails to resolve `com.khipu:khipu-client-android`
+unless you declare Khipu's repository.** Those versions use an SDK that is only
+published there. Add it to the `allprojects` section of `android/build.gradle`:
 
-```
+```gradle
 allprojects {
     repositories {
         google()
@@ -86,8 +92,6 @@ allprojects {
     }
 }
 ```
-
-Note that google() and mavenCentral() repos are usually already added.
 
 ### Kotlin
 
