@@ -634,6 +634,30 @@ it.
 
 ## Known pending
 
+- **`tar` is forced to 8 under `@capacitor/cli`, through `overrides` in `package.json`
+  and `example/package.json`, on both lines. Drop it when `@capacitor/cli` asks for tar 8
+  itself.** Every `@capacitor/cli` up to `9.1.0` asks for `tar ^7.5.3`, and 16 of the 17
+  advisories against tar `7.5.22` are fixed only in `8.0.0` or `8.0.2`, so Dependabot
+  could not move it: 34 alerts were open on `main` on 2026-12-07, and `7.x` had the same
+  version. Upstream, ionic-team/capacitor#8768 moves the CLI to `^8.0.2`; on 2026-12-07
+  it was unreviewed and targets Capacitor 9 only, so it may never reach the 8 and 7
+  lines.
+  - **The risk was never real here; the override clears the alert list.** The CLI calls
+    tar in one place, `extract({ file, cwd })`, on the five templates inside its own
+    package (`cap add`, every `cap sync`, `cap migrate`). Every advisory needs a crafted
+    archive, and none is ever read.
+  - **tar 8 rewrote its API, but that call still works.** The five templates of
+    `@capacitor/cli` `8.6.2` and `7.6.10` extract identical (paths, types, modes,
+    content) with tar `7.5.22`, `8.0.3` and `8.1.4`, and `cap sync android` writes the
+    same `capacitor-cordova-android-plugins` with `7.5.22` and `8.0.3` on both lines.
+    The lockfiles hold `8.0.3`, the newest release past the seven-day cooldown on the
+    day; tar 8 needs Node 22, which the repository already requires.
+  - **Nothing reaches a merchant.** npm reads `overrides` only in the root project, so
+    the copy in the published `package.json` is ignored where the plugin is installed.
+  - **To drop it**, remove both `overrides` blocks and check with `npm ls tar`, at the
+    root and in `example/`, that the CLI's own range resolves tar 8. Otherwise the
+    alerts come back.
+
 - **`khipu-client-android 2.30.0` is on Maven Central (IKW-1278), so the plugin and the
   README drop Khipu's Nexus repository. Published in `8.1.3` and `7.1.3` on
   2026-12-03.** Up to `2.28.7` the SDK was only on
