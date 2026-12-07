@@ -78,6 +78,11 @@
   "peerDependencies": {
     "@capacitor/core": ">=8.0.0"
   },
+  "overrides": {
+    "@capacitor/cli": {
+      "tar": "^8.0.2"
+    }
+  },
   "engines": {
     "node": ">=22.0.0"
   },
