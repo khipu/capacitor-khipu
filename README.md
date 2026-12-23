@@ -74,7 +74,7 @@ alongside the keys Capacitor already put there:
 ### Maven repositories
 
 **From `8.1.3`, you need no Maven repository of Khipu's own.** The Android SDK,
-`com.khipu:khipu-client-android` `2.30.0`, is on Maven Central together with its
+`com.khipu:khipu-client-android` `2.30.1`, is on Maven Central together with its
 dependencies, and Capacitor's app template already declares `google()` and
 `mavenCentral()` in `android/build.gradle`. If you added Khipu's repository for an
 earlier version, you can remove it, unless something else in your app comes from it.
