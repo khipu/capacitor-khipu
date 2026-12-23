@@ -658,6 +658,39 @@ it.
     root and in `example/`, that the CLI's own range resolves tar 8. Otherwise the
     alerts come back.
 
+- **`khipu-client-android 2.30.1` improves how a payment is resumed when Android kills
+  the app's process. Not published yet; meant for `8.1.4` and `7.1.4`.** The API the
+  plugin uses does not change, and the update is recommended for every merchant.
+  - **The API the plugin calls is byte-identical.** `KhipuKt`, `KhipuOptions` with its
+    `Builder` and `Theme`, `KhipuColors` with its `Builder`, `KhipuResult` and
+    `KhipuEvent` have the same bytes in both AARs. 56 of the 297 classes differ or are
+    new, all internal to the SDK's payment screen, and the plugin calls none of them. So
+    the note on `2.30.0` below, that a release changes only three version constants,
+    does not hold for this one.
+  - **The rest of the AAR does not change**: the dependencies in the `.module` and the
+    `.pom`, and every entry outside `classes.jar`, the manifest and `proguard.txt`
+    included. `kotlin-stdlib` stays at `2.0.21` and the Kotlin metadata at `2.0.0`, so
+    the README's Kotlin note still holds.
+  - **From `2.30.1` the SDK is published only on Maven Central**, no longer on Khipu's
+    Nexus. Since `2.30.0` the plugin and the example app declare only `google()` and
+    `mavenCentral()`, so the build does not change. With `--refresh-dependencies`,
+    Gradle gets a 404 from Google's Maven and takes the `.module` and `.pom` from
+    `repo.maven.apache.org`, and the AAR it caches has the SHA-1 Central publishes.
+  - **`releaseRuntimeClasspath` differs only in the SDK's own coordinate**: 150
+    artifacts on `main` and 148 on `7.x`, before and after.
+  - **The published `-sources.jar` is a placeholder**: a `README.md` and a manifest, no
+    code, where `2.30.0`'s carried the sources. Builds do not use it; an IDE shows the
+    SDK decompiled.
+  - **Checked on both lines on 2026-12-22.** `npm test` (57 tests), `verify:versions`,
+    `verify:keys`, `verify:readme`, `verify:android` and the web build pass. The example
+    app builds as the CI's `example` job does, with `cap sync android` and
+    `assembleDebug`, and has `2.30.1` in its runtime classpath. iOS does not change; the
+    CI's `ios` job covers it.
+  - **Not checked: a real payment on `2.30.1` through this bridge, or resuming a payment
+    through it after Android kills the process.** The SDK session tested that natively
+    with `2.30.1`'s code, a DemoBank payment with the process killed during the
+    authorisation.
+
 - **`khipu-client-android 2.30.0` is on Maven Central (IKW-1278), so the plugin and the
   README drop Khipu's Nexus repository. Published in `8.1.3` and `7.1.3` on
   2026-12-03.** Up to `2.28.7` the SDK was only on
