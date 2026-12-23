@@ -113,7 +113,7 @@ the deployment target to 15.0, which means your app no longer installs on iOS 14
 ### Maven repositories
 
 **From `7.1.3`, you need no Maven repository of Khipu's own.** The Android SDK,
-`com.khipu:khipu-client-android` `2.30.0`, is on Maven Central together with its
+`com.khipu:khipu-client-android` `2.30.1`, is on Maven Central together with its
 dependencies, and Capacitor's app template already declares `google()` and
 `mavenCentral()` in `android/build.gradle`. If you added Khipu's repository for an
 earlier version, you can remove it, unless something else in your app comes from it.
