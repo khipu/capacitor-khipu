@@ -1,7 +1,7 @@
 # Status
 
-**Last updated:** 2026-12-03 — `8.1.3` and `7.1.3` published, both on Android SDK
-`2.30.0`, now from Maven Central, and iOS SDK `2.17.1`. The device check of a real QR
+**Last updated:** 2026-12-22 — `8.1.4` and `7.1.4` published, both on Android SDK
+`2.30.1`, from Maven Central, and iOS SDK `2.17.1`. The device check of a real QR
 authorisation is still pending; see "Known pending".
 
 This is the entry point for picking up plugin work without prior context. The design
@@ -190,8 +190,8 @@ single Capacitor 5 target into three lines: two maintained, one frozen.
 
 | Line | Branch        | Capacitor | iOS min | dist-tag | Version  |
 | ---- | ------------- | --------- | ------- | -------- | -------- |
-| 8.x  | `main`        | 8         | 15      | `latest` | `8.1.3`  |
-| 7.x  | `7.x`         | 7         | 14      | `cap7`   | `7.1.3`  |
+| 8.x  | `main`        | 8         | 15      | `latest` | `8.1.4`  |
+| 7.x  | `7.x`         | 7         | 14      | `cap7`   | `7.1.4`  |
 | 2.x  | `release/2.x` | 5 and 6   | 13      | `cap6`   | `2.11.3` |
 
 **Both maintained lines expose `Package.swift` and `CapacitorKhipu.podspec`**, so a
@@ -203,10 +203,10 @@ manager each line's example app demonstrates: `7.x` uses CocoaPods (Capacitor 7'
 default) and `main` uses SPM (Capacitor 8's default), so together they exercise both
 paths against real builds.
 
-All three lines are published to npm, as of 2026-12-03, with these dist-tags:
+All three lines are published to npm, as of 2026-12-22, with these dist-tags:
 
 ```
-{ latest: '8.1.3', cap6: '2.11.3', cap7: '7.1.3' }
+{ latest: '8.1.4', cap6: '2.11.3', cap7: '7.1.4' }
 ```
 
 **A version can take a couple of minutes to appear after `npm publish`.** release-it 21
@@ -220,6 +220,22 @@ a minute and a half and `7.1.3` about three. The abbreviated metadata that `npm 
 reads (`Accept: application/vnd.npm.install-v1+json`) still listed `cap7` on `7.1.2`
 for a while after the full document had `7.1.3`, so check the full document,
 `https://registry.npmjs.org/capacitor-khipu`, before concluding anything.
+On 2026-12-22 the registry dated `7.1.4` at 00:35:28 UTC and `8.1.4` at 00:37:09 UTC,
+between half a minute and a minute after each GitHub release, which release-it creates
+only after `npm publish` returns.
+
+**A GitHub release that release-it creates takes the Latest label, whatever its
+version.** `7.1.3`, published after `8.1.3` on 2026-12-03, carried it until 2026-12-22.
+That day `7.1.4` went out first and `8.1.4` second, so the label is on `v8.1.4`, as
+npm's `latest` is. Publish `7.x` before `main` to keep it there. npm's dist-tags do not
+depend on the order.
+
+**Rehearse each release with `release-it <version> --dry-run --ci` first.** A dry run
+executes only read-only commands: it checks the npm session (`npm whoami`), the branch,
+its upstream and the changelog, and publishes, commits and tags nothing. On 2026-12-22
+it caught an expired npm session (`ERROR Not authenticated with npm`; `npm whoami`
+answered `E401`), fixed with `npm login`. Run it with Node 22 and
+`GITHUB_TOKEN=$(gh auth token)`, as the release itself.
 
 ## Defects fixed that reached merchants in production
 
@@ -659,8 +675,13 @@ it.
     alerts come back.
 
 - **`khipu-client-android 2.30.1` improves how a payment is resumed when Android kills
-  the app's process. Not published yet; meant for `8.1.4` and `7.1.4`.** The API the
+  the app's process. Published in `8.1.4` and `7.1.4` on 2026-12-22.** The API the
   plugin uses does not change, and the update is recommended for every merchant.
+  - **The GitHub releases of `8.1.4` and `7.1.4` carry a note for Android merchants**
+    with the wording of this entry's first line, plus that the SDK still comes from
+    Maven Central. The packages, checked from the registry by dist-tag, pin `2.30.1`.
+    The docs session checked the Capacitor page on docs.khipu.com, and it needs no
+    change: it cites neither the Android SDK's version nor the plugin's latest version.
   - **The API the plugin calls is byte-identical.** `KhipuKt`, `KhipuOptions` with its
     `Builder` and `Theme`, `KhipuColors` with its `Builder`, `KhipuResult` and
     `KhipuEvent` have the same bytes in both AARs. 56 of the 297 classes differ or are
@@ -685,7 +706,7 @@ it.
     `verify:keys`, `verify:readme`, `verify:android` and the web build pass. The example
     app builds as the CI's `example` job does, with `cap sync android` and
     `assembleDebug`, and has `2.30.1` in its runtime classpath. iOS does not change; the
-    CI's `ios` job covers it.
+    CI's `ios` job covers it. The CI of both merges passed, the `example` job included.
   - **Not checked: a real payment on `2.30.1` through this bridge, or resuming a payment
     through it after Android kills the process.** The SDK session tested that natively
     with `2.30.1`'s code, a DemoBank payment with the process killed during the
